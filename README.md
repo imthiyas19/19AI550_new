@@ -1,70 +1,171 @@
-
-                                                                       
-# Ex.No: 10  Implementation of 3D Game with AI Pathfinding
-### DATE: 07/12/2026                                                                       
+# Ex.No: 9  Implementation of RollarBall Design using Reinforcement Learning 
+### DATE:     04/12/2026                                                                   
 ### REGISTER NUMBER : 212223235002
 ### AIM: 
-To develop a game -------------------------in Unity 
-To develop a 3D obstacle-chase game using the Unity game engine and implement autonomous enemy movement using Unity's NavMesh AI technology.
+To write a program to design RollerBall and train the Rollerbal by Reinforcement learning  in Unity 
+### Installation Required 
+```
+1.Check sytem have python 3.10.0  ( if any higher version then uninstall and install python3.10.0)
+2. Open commandprompt and Create and activate Python virtualenv by
+     python -m venv venv 
+     venv\Scripts\activate
+3. install the packages 
+   pip install numpy==1.23.5 scipy==1.10.1 h5py==3.8.0 protobuf==3.20.*
+4. install ML agents by 
+   pip install mlagents==0.28.0
+5. install torch by 
+  pip install torch torchvision torchaudio
+6. Check mlagent version and check all the main options that you can use when launching the Python trainer by 
+pip show mlagents 
+mlagents-learn --help
+```
 ### Algorithm:
 ```
-1.
-1.Open Unity Hub and create a new 3D Core project.
-2.Create a 3D Plane to serve as the ground and add 3D Cubes to act as obstacles and walls.
-3.Create two 3D objects: a Player (Capsule/Sphere) and an Enemy (Cube/Capsule) with distinct materials/colors.
-4.Select the ground plane and static obstacles, mark them as Navigation Static, and bake the NavMesh via the Navigation window (Window > AI > Navigation) so the AI recognizes walkable areas.
-5.Attach a NavMeshAgent component to the Enemy GameObject to enable pathfinding.
-6.Attach a Rigidbody component to the Player GameObject and create a C# script (PlayerController.cs) to handle keyboard input (WASD / Arrow keys) for movement.
-7.Create a C# script (EnemyAI.cs) that references the UnityEngine.AI namespace and continuously sets the NavMeshAgent's destination to the Player's current transform position.
-8.Press Play in the Unity Editor to test player movement and verify that the Enemy dynamically navigates around obstacles to pursue the Player.
+1.Create a new 3D Unity project
+2.Create a plane → Right-click Hierarchy > 3D Object > Plane
+3.Create an Agent (Cube)
+    Select-Gameobject->3D Object → Cube → Rename to Agent
+5. Add Rigidbody (disable gravity if needed) to Agent ( by Inspector window- Adcomponent->physics->Rigidbody)
+6. Create a Target (Sphere)
+   Select-Gameobject-> 3D Object → Sphere → Rename to Target
+7.Create an empty GameObject → Academy (to reset Agent and Target positions)
+8.Install ml-agents in unity by window-packagemanager-Packageaddbyname=> com.unity.ml-agents => click install
+9.Create a new script in Project window, name it as RollerAgent.cs and type the script
+10. Attach the script to Agent
+11. In Agent inspector window, add Rolleragent script variable Max step as 10,Rbody as AgentRigid body ,Target transform as Target and force multiplier 10  
+12. Add the Behavior Parameters component to your Agent
+    Addcomponent->ML Agents -> Behavior Parameters and set the follwing 
+    Behavior Name: RollerBallBehavior
+    Vector Observation: 8 (4 for agent pos + 3 for target pos + 1 for velocity), 
+    Action Space: Continuous (2)
+12. Add the Decision requestor
+ Addcomponent->ML Agents -> Decision Requestor ->set decision period 5 
+13. In command prompt, Run the command to start ML agents to learn the Unity 
+      mlagents-learn "C:\Users\umara\rollerball-udemy\Config\Rollerball.yaml" --run-id=RollerBall_002 --train --no-graphics
+   Note "C:\Users\umara\rollerball-udemy\Config\Rollerball.yaml" change it by your file path where yaml file is located
+14. In unity start play button and see the output of roller ball
+15.Run tensor board in command prompt
+tensorboard --logdir results
+16 Get the results by running the localhost on specific port ( shown in tensorboard)
 ```  
 ### Program:
-#### 1.PlayerController.cs (Attach to Player)
 ```
+1. File : RollerAgent.cs 
+
 using UnityEngine;
-public class PlayerController : MonoBehaviour
+using Unity.MLAgents;
+using Unity.MLAgents.Sensors;
+using Unity.MLAgents.Actuators;
+
+public class RollerAgent : Agent
 {
-    public float moveSpeed = 6f;
-    private Rigidbody rb;
-    void Start()
+    public Rigidbody rBody;
+    public Transform targetTransform;
+    public float forceMultiplier = 10f;
+
+    public override void Initialize()
     {
-        rb = GetComponent<Rigidbody>();
+        if (rBody == null) rBody = GetComponent<Rigidbody>();
     }
-    void FixedUpdate()
+
+    public override void OnEpisodeBegin()
     {
-        float moveHorizontal = Input.GetAxis("Horizontal");
-        float moveVertical = Input.GetAxis("Vertical");
-        Vector3 movement = new Vector3(moveHorizontal, 0.0f, moveVertical);
-        rb.MovePosition(transform.position + movement * moveSpeed * Time.fixedDeltaTime);
+        // Reset agent velocity and position
+        rBody.velocity = Vector3.zero;
+        rBody.angularVelocity = Vector3.zero;
+        transform.localPosition = new Vector3(0, 0.5f, 0);
+
+        // Move target to a random location on the plane
+        float range = 3.0f;
+        targetTransform.localPosition = new Vector3(Random.Range(-range, range), 0.5f, Random.Range(-range, range));
     }
-}
-```
-#### 2. EnemyAI.cs (Attach to Enemy)
-```
-using UnityEngine;
-using UnityEngine.AI;
-public class EnemyAI : MonoBehaviour
-{
-    public Transform playerTarget;
-    private NavMeshAgent agent;
-    void Start()
+
+    public override void CollectObservations(VectorSensor sensor)
     {
-        agent = GetComponent<NavMeshAgent>();
+        // Target position (3 floats)
+        sensor.AddObservation(targetTransform.localPosition);
+
+        // Agent position (3 floats)
+        sensor.AddObservation(transform.localPosition);
+
+        // Agent velocity (2 floats: x,z)
+        sensor.AddObservation(rBody.velocity.x);
+        sensor.AddObservation(rBody.velocity.z);
+        // -> total = 3 + 3 + 2 = 8
     }
-    void Update()
+
+    public override void OnActionReceived(ActionBuffers actions)
     {
-        if (playerTarget != null)
+        // Continuous actions: [0] = moveX, [1] = moveZ
+        float moveX = Mathf.Clamp(actions.ContinuousActions[0], -1f, 1f);
+        float moveZ = Mathf.Clamp(actions.ContinuousActions[1], -1f, 1f);
+
+        Vector3 controlSignal = new Vector3(moveX, 0, moveZ);
+        rBody.AddForce(controlSignal * forceMultiplier);
+
+        // Reward shaping
+        float distanceToTarget = Vector3.Distance(transform.localPosition, targetTransform.localPosition);
+
+        // If agent reaches target -> give reward and end episode
+        if (distanceToTarget < 1.5f)
         {
-            agent.SetDestination(playerTarget.position);
+            SetReward(1.0f);
+            EndEpisode();
         }
+
+        // If falls off the plane -> negative reward and end episode
+        if (transform.localPosition.y < -1f)
+        {
+            SetReward(-1.0f);
+            EndEpisode();
+        }
+
+        // Small time penalty to encourage speed (optional)
+        AddReward(-1f / MaxStep);
+    }
+
+    // For debugging: map keyboard input to actions
+    public override void Heuristic(in ActionBuffers actionsOut)
+    {
+        var continuous = actionsOut.ContinuousActions;
+        continuous[0] = Input.GetAxis("Horizontal");
+        continuous[1] = Input.GetAxis("Vertical");
     }
 }
+
+2. Create a "Rollerball.yaml" file (create a Config folder inside your project ) attach the following code 
+
+behaviors:
+  RollerBallBehavior:
+    trainer_type: ppo
+    hyperparameters:
+      batch_size: 1024
+      buffer_size: 10240
+      learning_rate: 3.0e-4
+      beta: 5.0e-3
+      epsilon: 0.2
+      lambd: 0.95
+      num_epoch: 3
+    network_settings:
+      normalize: false
+      hidden_units: 128
+      num_layers: 2
+    reward_signals:
+      extrinsic:
+        gamma: 0.99
+        strength: 1.0
+    max_steps: 500000
+    time_horizon: 64
+    summary_freq: 10000
 ```
 ### Output:
 
-<img width="1547" height="996" alt="image" src="https://github.com/user-attachments/assets/fe943de1-ddf6-4809-a338-f8cf8a4e9492" />
+### Before training
+<img width="519" height="320" alt="image" src="https://github.com/user-attachments/assets/3d120f9e-c3b8-4c9e-8962-804d40b621b8" />
+
+### After training
+<img width="421" height="292" alt="image" src="https://github.com/user-attachments/assets/9e523f16-8704-40f9-b954-4e24f087aeb1" />
+
 
 ### Result:
-
-Thus the game was developed using Unity and adopted _-----------AI technology.
-Thus the game was developed using Unity and adopted NavMesh Pathfinding AI technology.
+Thus the AI character was trained using reinforcement learning.

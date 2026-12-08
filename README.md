@@ -1,13 +1,5 @@
 
-
-
-### Ex.No.10_Miniproject.md‎
-Original file line number	Diff line number	Diff line change
-@@ -1,16 +1,80 @@
-‘’’
-# Ex.No: 10  Implementation of 2D/3D game -------------------
-### DATE:                                                                            
-### REGISTER NUMBER : 
+                                                                       
 # Ex.No: 10  Implementation of 3D Game with AI Pathfinding
 ### DATE: 07/12/2026                                                                       
 ### REGISTER NUMBER : 212223235002

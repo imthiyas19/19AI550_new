@@ -71,6 +71,6 @@ public class EnemyAI : MonoBehaviour
 ### Output:
 
 <img width="1547" height="996" alt="image" src="https://github.com/user-attachments/assets/fe943de1-ddf6-4809-a338-f8cf8a4e9492" />
-### Result:
+# Result:
 Thus the game was developed using Unity and adopted _-----------AI technology.
 Thus the game was developed using Unity and adopted NavMesh Pathfinding AI technology.

@@ -1,74 +1,97 @@
-# Ex.No: 3  Basic movements in Unity 
-### DATE: 30.10.2026                                                                           
-### REGISTER NUMBER : 212223235002
+# Ex.No: 4  Implementation of Kinematic movement -seek and Flee behavior in Unity
+### DATE: 30.10.2026                                                                        
+### REGISTER NUMBER : 212224240047
 ### AIM: 
- To learn the basic movements translation,scaling and rotation of game objects through code.
-### Procedure:
-1. Setup the Scene
-2. Open Unity and create a 3D Scene.
-3. Add three objects:Cube → Rename to Object1 (for movement),Sphere → Rename to Object2 (for rotation).Capsule → Rename to Object3 (for scaling).
-4. Add the Script,Create a C# Script → Name it TransformOperations.cs.
-5. Write the code for translation,scaling and rotation,save and close the script
-6. Save the script
-7. Select any empty GameObject (or create one: GameObject → Create Empty).
-8. Attach the TransformOperations script to it.
-9. In the Inspector, assign Object1 → Drag the Cube,Object2 → Drag the Sphere.Object3 → Drag the Capsule.
-10. Run the Scene Press Play ▶️ in Unity
-11. Stop the program.
-### Program 
+To write a program to simulate the process of seek and Flee behavior in Unity without NavigationMeshAgent. 
+### Algorithm:
+1. Create a New Unity Project by Open the  Unity Hub and create a new 3D Project,Name the project (e.g., SeekBehaviorDemo).
+2. Create the Moving Object
+   In the Hierarchy, right-click → 3D Object → Cube (or Sphere).
+   Rename it to Seeker and Reset its position:Select the Seeker, go to Inspector → Transform → Set Position to (0,0,0).
+3. Create the Target Object
+   Right-click in the Hierarchy → 3D Object → Sphere (or any other shape).
+   Rename it to Target. Move it away from Seeker, e.g., set Position to (5, 0, 5).
+   Select the Target, add a Material, and change the color. (if needed) 
+4. Adding the Seek Behavior Script
+   Create the Script-In the Project Window, go to the Assets folder.
+   Right-click → Create → C# Script.
+5. Write a script for seek behavior and save it
+6. Attach the Script
+   Select Seeker in the Hierarchy - Drag & Drop the SeekBehavior script onto the Inspector Panel.
+   Drag & Drop the Target from the Hierarchy into the "Target" field in the script component.
+12.  Write a script for flee behavior and attach it to target
+13.  Run the game
+14. Stop the program
+    
+### Program:
 ```
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
-public class TransformOperations : MonoBehaviour
+
+public class seekScript : MonoBehaviour
 {
-    public Transform object1; // Object for translation
-    public Transform object2; // Object for rotation
-    public Transform object3; // Object for scaling
+    // Start is called before the first frame update
+    public Transform target;  // The object to seek
+    public float speed = 5f;  // Movement speed
+    void Start()
+    {
+        
+    }
 
-    public float moveSpeed = 2f;  // Speed of translation
-    public float rotateSpeed = 50f; // Speed of rotation
-    public float scaleSpeed = 0.5f; // Speed of scaling
-
+    // Update is called once per frame
     void Update()
     {
-        // Translate (Move) object1 along the X-axis- Time.deltaTime to make movement smooth across all frame rates
-        if (object1 != null)
-        {
-           // object1.position += Vector3.right * moveSpeed;
-               object1.Translate(0.02f,0,0);
+        if (target == null) return;  // Exit if no target is assigned
 
-        }
+        // Calculate the desired direction
+        Vector3 direction = (target.position - transform.position).normalized;
 
-        // Rotate object2 around the Y-axis
-        if (object2 != null)
-        {
-            //object2.Rotate(Vector3.up * rotateSpeed * Time.deltaTime);
-            //object2.Rotate(0,0.02f.0);
-        }
+        // Move the object towards the target
+        transform.position += direction * speed * Time.deltaTime;
+    }
+}
+```
+```
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
 
-        // Scale object3 up and down
-        if (object3 != null)
-        {
-           // float scaleChange = Mathf.PingPong(Time.time * scaleSpeed, 1f) + 0.5f; // generates a value that moves back and forth between 0 and length
-           // object3.localScale = new Vector3(scaleChange, scaleChange, scaleChange);
-            object3.localScale+=new Vector3(0.02f.0.02f,0);
+public class fleeScript : MonoBehaviour
+{
+    // Start is called before the first frame update
+    public Transform target;  // The object to seek
+    public float speed = 5f;  // Movement speed
+    void Start()
+    {
+        
+    }
 
-        }
+    // Update is called once per frame
+    void Update()
+    {
+        if (target == null) return;  // Exit if no target is assigned
+
+        // Calculate the desired direction
+        Vector3 direction = (transform.position-target.position).normalized;
+
+        // Move the object towards the target
+        transform.position += direction * speed * Time.deltaTime;
     }
 }
 ```
 ### Output:
-<b>Initial position</b>
-<br><br>
-<img width="900" height="500" alt="image" src="https://github.com/user-attachments/assets/39eb9fea-299d-4eef-8f0b-9659985ff89e" />
 
-<br><br>
-<b>Final position</b>
-<br><br>
-<img width="900" height="500" alt="image" src="https://github.com/user-attachments/assets/5c9a5e02-5493-4b89-9147-8f52b62d3f11" />
+#### initial position
+<img width="950" height="512" alt="image" src="https://github.com/user-attachments/assets/7a5f0edb-b447-40bd-a222-f1c5a68aa59e" />
 
-<br>
+#### flee and seek position
+<img width="950" height="512" alt="image" src="https://github.com/user-attachments/assets/28ddc3dc-ae05-4aa4-a947-6e73fae43175" />
+
+
+
+
+
 
 ### Result:
-Thus the basic movement is learned through scripting
-
-
+Thus the simple seek behavior was implemented successfully.

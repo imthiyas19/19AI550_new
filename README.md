@@ -1,121 +1,62 @@
-# Ex.No: 5  Implementation of Steering behaviour-Pursue and Evade in Unity
-### DATE: 05-11-2026                                                                         
-### REGISTER NUMBER : 212223235002
+# Ex.No: 6  Implementation of Jumping  behaviour- Unity
+### DATE: 05-11-2026                                                                     
+### REGISTER NUMBER : 212223235002    
 ### AIM: 
-To write a program to simulate the process of Pursue and Evade behavior in Unity using NavigationMeshAgent. 
+To write a program to simulate the process of jumping in Unity.
 ### Algorithm:
 ```
-1. Create a New Unity Project by Open the  Unity Hub and create a new 3D Project.
-2. Name the project "SteeringBehaviors" and select a location. Click Create.
-3.Open Unity Scene (default is SampleScene).
-  In the Hierarchy, create a Plane:
-  Right-click → 3D Object → Plane (this will be the ground).
-  Set its Scale to (10, 1, 10) for a larger surface.
-  Create three Capsule for the Player, Pursuer, and Evader:
-  Rename them to "Player", "Pursuer", and "Evader".
-  Set their Y Position to 0.5 (so they sit on the ground).
-  Change their Material for better distinction (optional).
-3. Check AI navigation in window.
- Window → AI → Navigation (opens the Navigation tab).  If it is not available then add package by name "com.unity.ai.navigation"
-4. Select the Plane, go to the Navigation tab, and mark it as Navigation Static.
-   Go to the Bake tab and click Bake.
-   or
-   Add navMeshSurface to plane and bake 
-4. Add NavMeshAgent Component 
-    Select Pursuer, and Evader.
-    Click Add Component → Search for NavMeshAgent and add it.
-    Adjust NavMeshAgent Settings:
-    Player: Set Speed = 5.
-    Pursuer: Set Speed = 4.
-    Evader: Set Speed = 6.
-5. Write a script for  Player_movement behavior and save it
-
-using System.Collections;
-using System.Collections.Generic;
+1. Create a new 3D Unity project
+2. Add a Plane
+3. Right-click Hierarchy → 3D Object → Plane → Rename to Ground
+4. Add a Cube (Player)
+5. Right-click Hierarchy → 3D Object → Cube → Rename to Player
+6. Set Position: (0, 0.5, 0)
+7. Add a Rigidbody to the Player
+8. With the Player selected: Inspector → Add Component → Rigidbody
+9. Set Constraints > Freeze Rotation X, Z (optional for stability)
+10.Create the Jump Script and Apply the Script Player
+11.Run the game
+Press Play
+Press Spacebar to jump
+Your cube should only jump when touching the ground
+```
+### Program 
+```
 using UnityEngine;
 
-public class Player_movement : MonoBehaviour
+public class PlayerJump : MonoBehaviour
 {
-    // Start is called before the first frame update
-    public float speed;
-    void Start()
-    {
-        float xdir = Input.GetAxis("Horizontal") * speed;
-        float zdir = Input.GetAxis("Vertical") * speed;
-        transform.position=new Vector3(xdir,zdir);
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
-}
-**Evader script**
-public class Evader : MonoBehaviour
-{
-    // Start is called before the first frame update
-    public NavMeshAgent agent;
-    public Transform target;
-    public float evadespeed;
-    void Start()
-    {
-        agent= GetComponent<NavMeshAgent>();
-    }
-
-    void evade()
-    {
-        Vector3 fleedir = transform.position - target.position;
-        Vector3 evadeposition = transform.position + fleedir.normalized * evadespeed;
-        agent.SetDestination(evadeposition);
-
-    }
-    // Update is called once per frame
-    void Update()
-    {
-        evade();          
-     }
-}
-**Pursuer script**
-public class Pursuer: MonoBehaviour
-{
-    // Start is called before the first frame update
-    public NavMeshAgent agent;
-    public Transform target;
-    public float speed;
-    void Start()
-    {
-        agent=this.GetComponent<NavMeshAgent>();
-    }
-       // Update is called once per frame
-    void pursue()
-    {
-       Vector3 targetvelocity=target.position-transform.position;
-       Vector3 futurepos = transform.position + targetvelocity.normalized*speed;
-       agent.SetDestination(futurepos);
-    } 
-    // Update is called once per frame
-    void Update()
-    {
-        pursue();          
-     }
-}
-7. Attach the Script to each player,pursuer and Evader.
-   Drag & Drop the Target from the Hierarchy into the "Target" field in the script component ( For pursuer and Evader).
-12. Run the game 
-13. Stop the program
+    private Rigidbody rb;
+    public float jumpForce = 5f;
     
+    void Start()
+    {
+        rb = GetComponent<Rigidbody>();
+    }
+
+    void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Space) )
+        {
+            rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+            
+        }
+    }
+
+   
+}
 ```
 ### Output:
+<br>
 <b>Initial position</b>
-<br><br>
-<img width="1916" height="1082" alt="image" src="https://github.com/user-attachments/assets/d6d1e48b-37c5-44d2-994a-87d8cbc37d49" />
-<br><br>
-<b>Final position</b>
-<br><br>
-<img width="1917" height="1075" alt="image" src="https://github.com/user-attachments/assets/60809f45-7db1-4058-968f-13e6bbba5daa" />
-<br><br>
 
+<img width="926" height="500" alt="image" src="https://github.com/user-attachments/assets/7c710f70-7e03-4ad8-841d-e0d5174307c1" />
+<br>
+
+<b>Final Position</b>
+
+<img width="926" height="500" alt="image" src="https://github.com/user-attachments/assets/3c8cb0ba-df2e-49cc-a4ca-f9cbcbc7b0ed" />
+<br>
 
 
 
@@ -123,4 +64,4 @@ public class Pursuer: MonoBehaviour
 
 
 ### Result:
-Thus the simple pursue and evade behavior was implemented successfully.
+Thus the simple jumping behavior was implemented successfully.

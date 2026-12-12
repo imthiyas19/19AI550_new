@@ -1,48 +1,74 @@
-
-
-# Ex.No: 2  Welcome Script in Unity
-### DATE: 26.10.2026                                                                          
+# Ex.No: 3  Basic movements in Unity 
+### DATE: 30.10.2026                                                                           
 ### REGISTER NUMBER : 212223235002
 ### AIM: 
- To learn the basic scripting in Unity and print welcome message in Console window. 
+ To learn the basic movements translation,scaling and rotation of game objects through code.
 ### Procedure:
-1. Start the program
-2. Open the Unity hub and Create a new 3D project
-3. In Assets window, create the new folder and name it as Scripts
-4. Create a new script with file name as FirstScript
-5. Open the Script and print message "Welcome to Unity" inside the start function
+1. Setup the Scene
+2. Open Unity and create a 3D Scene.
+3. Add three objects:Cube → Rename to Object1 (for movement),Sphere → Rename to Object2 (for rotation).Capsule → Rename to Object3 (for scaling).
+4. Add the Script,Create a C# Script → Name it TransformOperations.cs.
+5. Write the code for translation,scaling and rotation,save and close the script
 6. Save the script
-7. Create a new 3D game object in Hierarchy window and name it as 3DObject.
-8. Add the component Firstscript in inspector window of 3Dobject.
-9. Run the programa
-10. Stop the program.
+7. Select any empty GameObject (or create one: GameObject → Create Empty).
+8. Attach the TransformOperations script to it.
+9. In the Inspector, assign Object1 → Drag the Cube,Object2 → Drag the Sphere.Object3 → Drag the Capsule.
+10. Run the Scene Press Play ▶️ in Unity
+11. Stop the program.
 ### Program 
 ```
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-public class FirstScript : MonoBehaviour
+public class TransformOperations : MonoBehaviour
 {
-    // Start is called before the first frame update
-    void Start()
-    {
-        print("Welcome to Unity");
-    }
+    public Transform object1; // Object for translation
+    public Transform object2; // Object for rotation
+    public Transform object3; // Object for scaling
 
-    // Update is called once per frame
+    public float moveSpeed = 2f;  // Speed of translation
+    public float rotateSpeed = 50f; // Speed of rotation
+    public float scaleSpeed = 0.5f; // Speed of scaling
+
     void Update()
     {
-        
+        // Translate (Move) object1 along the X-axis- Time.deltaTime to make movement smooth across all frame rates
+        if (object1 != null)
+        {
+           // object1.position += Vector3.right * moveSpeed;
+               object1.Translate(0.02f,0,0);
+
+        }
+
+        // Rotate object2 around the Y-axis
+        if (object2 != null)
+        {
+            //object2.Rotate(Vector3.up * rotateSpeed * Time.deltaTime);
+            //object2.Rotate(0,0.02f.0);
+        }
+
+        // Scale object3 up and down
+        if (object3 != null)
+        {
+           // float scaleChange = Mathf.PingPong(Time.time * scaleSpeed, 1f) + 0.5f; // generates a value that moves back and forth between 0 and length
+           // object3.localScale = new Vector3(scaleChange, scaleChange, scaleChange);
+            object3.localScale+=new Vector3(0.02f.0.02f,0);
+
+        }
     }
 }
 ```
 ### Output:
-<img width="1917" height="1090" alt="image" src="https://github.com/user-attachments/assets/79ff1e15-93b0-42c9-b6be-ced6664efae7" />
+<b>Initial position</b>
+<br><br>
+<img width="900" height="500" alt="image" src="https://github.com/user-attachments/assets/39eb9fea-299d-4eef-8f0b-9659985ff89e" />
 
+<br><br>
+<b>Final position</b>
+<br><br>
+<img width="900" height="500" alt="image" src="https://github.com/user-attachments/assets/5c9a5e02-5493-4b89-9147-8f52b62d3f11" />
 
+<br>
 
 ### Result:
-Thus the welcome script was printed on Console Window  sucessfully.
-
+Thus the basic movement is learned through scripting
 
 

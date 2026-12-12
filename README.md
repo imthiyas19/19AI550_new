@@ -1,92 +1,121 @@
-# Ex.No: 4  Implementation of Kinematic movement -seek and Flee behavior in Unity
-### DATE: 30.10.2026                                                                        
+# Ex.No: 5  Implementation of Steering behaviour-Pursue and Evade in Unity
+### DATE: 05-11-2026                                                                         
 ### REGISTER NUMBER : 212223235002
 ### AIM: 
-To write a program to simulate the process of seek and Flee behavior in Unity without NavigationMeshAgent. 
+To write a program to simulate the process of Pursue and Evade behavior in Unity using NavigationMeshAgent. 
 ### Algorithm:
-1. Create a New Unity Project by Open the  Unity Hub and create a new 3D Project,Name the project (e.g., SeekBehaviorDemo).
-2. Create the Moving Object
-   In the Hierarchy, right-click → 3D Object → Cube (or Sphere).
-   Rename it to Seeker and Reset its position:Select the Seeker, go to Inspector → Transform → Set Position to (0,0,0).
-3. Create the Target Object
-   Right-click in the Hierarchy → 3D Object → Sphere (or any other shape).
-   Rename it to Target. Move it away from Seeker, e.g., set Position to (5, 0, 5).
-   Select the Target, add a Material, and change the color. (if needed) 
-4. Adding the Seek Behavior Script
-   Create the Script-In the Project Window, go to the Assets folder.
-   Right-click → Create → C# Script.
-5. Write a script for seek behavior and save it
-6. Attach the Script
-   Select Seeker in the Hierarchy - Drag & Drop the SeekBehavior script onto the Inspector Panel.
-   Drag & Drop the Target from the Hierarchy into the "Target" field in the script component.
-12.  Write a script for flee behavior and attach it to target
-13.  Run the game
-14. Stop the program
+```
+1. Create a New Unity Project by Open the  Unity Hub and create a new 3D Project.
+2. Name the project "SteeringBehaviors" and select a location. Click Create.
+3.Open Unity Scene (default is SampleScene).
+  In the Hierarchy, create a Plane:
+  Right-click → 3D Object → Plane (this will be the ground).
+  Set its Scale to (10, 1, 10) for a larger surface.
+  Create three Capsule for the Player, Pursuer, and Evader:
+  Rename them to "Player", "Pursuer", and "Evader".
+  Set their Y Position to 0.5 (so they sit on the ground).
+  Change their Material for better distinction (optional).
+3. Check AI navigation in window.
+ Window → AI → Navigation (opens the Navigation tab).  If it is not available then add package by name "com.unity.ai.navigation"
+4. Select the Plane, go to the Navigation tab, and mark it as Navigation Static.
+   Go to the Bake tab and click Bake.
+   or
+   Add navMeshSurface to plane and bake 
+4. Add NavMeshAgent Component 
+    Select Pursuer, and Evader.
+    Click Add Component → Search for NavMeshAgent and add it.
+    Adjust NavMeshAgent Settings:
+    Player: Set Speed = 5.
+    Pursuer: Set Speed = 4.
+    Evader: Set Speed = 6.
+5. Write a script for  Player_movement behavior and save it
+
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class Player_movement : MonoBehaviour
+{
+    // Start is called before the first frame update
+    public float speed;
+    void Start()
+    {
+        float xdir = Input.GetAxis("Horizontal") * speed;
+        float zdir = Input.GetAxis("Vertical") * speed;
+        transform.position=new Vector3(xdir,zdir);
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        
+    }
+}
+**Evader script**
+public class Evader : MonoBehaviour
+{
+    // Start is called before the first frame update
+    public NavMeshAgent agent;
+    public Transform target;
+    public float evadespeed;
+    void Start()
+    {
+        agent= GetComponent<NavMeshAgent>();
+    }
+
+    void evade()
+    {
+        Vector3 fleedir = transform.position - target.position;
+        Vector3 evadeposition = transform.position + fleedir.normalized * evadespeed;
+        agent.SetDestination(evadeposition);
+
+    }
+    // Update is called once per frame
+    void Update()
+    {
+        evade();          
+     }
+}
+**Pursuer script**
+public class Pursuer: MonoBehaviour
+{
+    // Start is called before the first frame update
+    public NavMeshAgent agent;
+    public Transform target;
+    public float speed;
+    void Start()
+    {
+        agent=this.GetComponent<NavMeshAgent>();
+    }
+       // Update is called once per frame
+    void pursue()
+    {
+       Vector3 targetvelocity=target.position-transform.position;
+       Vector3 futurepos = transform.position + targetvelocity.normalized*speed;
+       agent.SetDestination(futurepos);
+    } 
+    // Update is called once per frame
+    void Update()
+    {
+        pursue();          
+     }
+}
+7. Attach the Script to each player,pursuer and Evader.
+   Drag & Drop the Target from the Hierarchy into the "Target" field in the script component ( For pursuer and Evader).
+12. Run the game 
+13. Stop the program
     
-### Program:
-```
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
-
-public class seekScript : MonoBehaviour
-{
-    // Start is called before the first frame update
-    public Transform target;  // The object to seek
-    public float speed = 5f;  // Movement speed
-    void Start()
-    {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        if (target == null) return;  // Exit if no target is assigned
-
-        // Calculate the desired direction
-        Vector3 direction = (target.position - transform.position).normalized;
-
-        // Move the object towards the target
-        transform.position += direction * speed * Time.deltaTime;
-    }
-}
-```
-```
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
-
-public class fleeScript : MonoBehaviour
-{
-    // Start is called before the first frame update
-    public Transform target;  // The object to seek
-    public float speed = 5f;  // Movement speed
-    void Start()
-    {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        if (target == null) return;  // Exit if no target is assigned
-
-        // Calculate the desired direction
-        Vector3 direction = (transform.position-target.position).normalized;
-
-        // Move the object towards the target
-        transform.position += direction * speed * Time.deltaTime;
-    }
-}
 ```
 ### Output:
+<b>Initial position</b>
+<br><br>
+<img width="1916" height="1082" alt="image" src="https://github.com/user-attachments/assets/d6d1e48b-37c5-44d2-994a-87d8cbc37d49" />
+<br><br>
+<b>Final position</b>
+<br><br>
+<img width="1917" height="1075" alt="image" src="https://github.com/user-attachments/assets/60809f45-7db1-4058-968f-13e6bbba5daa" />
+<br><br>
 
-#### initial position
-<img width="950" height="512" alt="image" src="https://github.com/user-attachments/assets/7a5f0edb-b447-40bd-a222-f1c5a68aa59e" />
-
-#### flee and seek position
-<img width="950" height="512" alt="image" src="https://github.com/user-attachments/assets/28ddc3dc-ae05-4aa4-a947-6e73fae43175" />
 
 
 
@@ -94,4 +123,4 @@ public class fleeScript : MonoBehaviour
 
 
 ### Result:
-Thus the simple seek behavior was implemented successfully.
+Thus the simple pursue and evade behavior was implemented successfully.
